@@ -1,0 +1,110 @@
+<div class="income-container">
+  <div class="income-header">
+    <div>
+      <h1>Make every income count</h1>
+      <p>Bring all your earnings into one clear picture.</p>
+    </div>
+
+    <button class="add-income-btn" (click)="openAddIncomeModal()">+ Add income</button>
+  </div>
+
+  <div class="summary-cards">
+    <div class="total-income-card">
+      <p>TOTAL INCOME</p>
+      <h2>{{totalIncomeThisMonth | number:'1.2-2'}}</h2>
+      <span>Income recieved this month</span>
+    </div>
+    <div class="recurring-income-card">
+    <p>RECURRING INCOME</p>
+    <h2>{{predictedMonthlyIncome | number:'1.2-2'}}</h2>
+    <span>Your predictable monthly income</span>
+  </div>
+  </div>
+
+
+
+  <div class="income-list">
+  <h2>Income history</h2>
+
+  @if (incomes.length === 0) {
+    <p>No incomes yet. Add your first income!</p>
+  }
+  @for (income of incomes; track income.id) {
+  <div class="income-item">
+    <div class="income-info">
+      <h3>{{ income.source }}</h3>
+    </div>
+
+    <div class="income-type">
+      <h3>{{ income.type }}</h3>
+    </div>
+
+    <div class="income-frequency">
+      <h3>{{ income.frequency }}</h3>
+    </div>
+
+    <div class="income-amount">
+      +{{ income.amount | currency }}
+    </div>
+
+    <div class="income-date">
+      {{ income.date | date:'mediumDate' }}
+    </div>
+
+    <button type="button" class="edit-button-item" (click)="editIncome(income)">Edit</button>
+  </div>
+  }
+</div>
+
+  @if (showIncomeModal) {
+    <div class="modal-overlay">
+      <div class="income-modal">
+        <div class="modal-header">
+          <div>
+            <h2>Add income</h2>
+            <p>A new earning, a little more possibility.</p>
+          </div>
+
+          <button class="close-btn" (click)="closeIncomeModal()">&times;</button>
+        </div>
+
+        <form #incomeNgForm="ngForm" (ngSubmit)="saveIncome(incomeForm)">
+          <label>Source</label>
+          <input
+            type="text"
+            placeholder="e.g. Website project"
+            [(ngModel)]="incomeForm.source"
+            name="source"
+          />
+
+          <label>Amount (USD)</label>
+          <input type="number" placeholder="0.00" [(ngModel)]="incomeForm.amount" name="amount" />
+
+          <label>Type</label>
+          <select [(ngModel)]="incomeForm.type" name="type">
+            <option value="Salary">Salary</option>
+            <option value="Freelance">Freelance</option>
+            <option value="Investment">Investment</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label>Frequency</label>
+          <select [(ngModel)]="incomeForm.frequency" name="frequency">
+            <option value="One-time">One-time</option>
+            <option value="Weekly">Weekly</option>
+            <option value="Monthly">Monthly</option>
+            <option value="Yearly">Yearly</option>
+          </select>
+
+          <label>Date received</label>
+          <input type="date" [(ngModel)]="incomeForm.date" name="date" />
+
+          <div class="modal-actions">
+            <button type="button" (click)="closeIncomeModal()">Cancel</button>
+            <button type="button" (click)="saveIncome(incomeForm)">Save income</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

@@ -11,7 +11,7 @@ import { firebaseAuth } from '../firebase.config';
 
 Chart.register(...registerables);
 
-const PALETTE = ['#204c3e', '#3f7d68', '#6fa894', '#a3cbbb', '#c9a227', '#c74747', '#858d89'];
+const PALETTE = ['#204c3e', '#3f7d68', '#2d4f43', '#a3cbbb', '#c9a227', '#c74747', '#858d89'];
 
 @Component({
   selector: 'app-dashboard',
@@ -34,14 +34,14 @@ userName = signal('');
   budgets = signal<Budget[]>([]);
   hasBudget = signal(false);
   summary = signal({ income: 0, allocated: 0, spent: 0, savedPct: 0 });
-  
+
   private async loadUser() {
   await firebaseAuth.authStateReady();
   const u = firebaseAuth.currentUser;
   this.userName.set(u?.displayName || u?.email?.split('@')[0] || '');
 }
   ngAfterViewInit() {
-    
+
   this.loadUser();
   // ...the rest stays as it is
 

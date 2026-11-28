@@ -1,10 +1,10 @@
-import { NgModule, provideBrowserGlobalErrorListeners ,DEFAULT_CURRENCY_CODE} from '@angular/core';
+import { NgModule, provideBrowserGlobalErrorListeners, DEFAULT_CURRENCY_CODE } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { environment } from '../environments/environment';
 
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 // Friends' components
 import { Goals } from './goals/goals';
@@ -17,6 +17,8 @@ import { Login } from './components/login/login';
 import { AuthLayout } from './components/auth-layout/auth-layout';
 import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { Navbar } from './navbar/navbar';
+import { Income } from './income/income';
+
 
 @NgModule({
   declarations: [
@@ -29,12 +31,13 @@ import { Navbar } from './navbar/navbar';
     AuthLayout,
     ForgotPassword,
     Navbar,
+    Income,
   ],
-  imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule],
+  imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, FormsModule],
   providers: [
-  provideBrowserGlobalErrorListeners(),
-  { provide: DEFAULT_CURRENCY_CODE, useValue: 'EGP' },
-],
+    provideBrowserGlobalErrorListeners(),
+    { provide: DEFAULT_CURRENCY_CODE, useValue: 'EGP' },
+  ],
   bootstrap: [App],
 })
 export class AppModule {}
