@@ -117,17 +117,72 @@ export class Income implements OnInit {
     return monthlyTotals.reduce((sum, amount) => sum + amount, 0) / 3;
   }
 
-  get totalIncomeThisMonth(): number {
-    const now = new Date();
+ get totalIncomeThisMonth(): number {
+  const now = new Date();
+  const currentMonth =
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-    return this.incomes
-      .filter((income) => {
-        const date = new Date(income.date);
+  return this.incomes.reduce((total, income) => {
+    const start = new Date(income.date);
 
-        return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
-      })
-      .reduce((total, income) => total + Number(income.amount), 0);
-  }
+    if (Number.isNaN(start.getTime()) || start > now) {
+      return total;
+    }
+
+    const frequency = income.frequency ?? 'One-time';
+
+    if (frequency === 'One-time') {
+      return start.getFullYear() === now.getFullYear() &&
+        start.getMonth() === now.getMonth()
+        ? total + Number(income.amount)
+        : total;
+    }
+
+    let occurrence = new Date(start);
+    const originalDay = start.getDate();
+
+    while (occurrence <= now) {
+      const occurrenceMonth =
+        `${occurrence.getFullYear()}-${String(occurrence.getMonth() + 1).padStart(2, '0')}`;
+
+      if (occurrenceMonth === currentMonth) {
+        total += Number(income.amount);
+      }
+
+      if (frequency === 'Weekly') {
+        occurrence.setDate(occurrence.getDate() + 7);
+      } else if (frequency === 'Monthly') {
+        occurrence.setDate(1);
+        occurrence.setMonth(occurrence.getMonth() + 1);
+
+        const lastDay = new Date(
+          occurrence.getFullYear(),
+          occurrence.getMonth() + 1,
+          0
+        ).getDate();
+
+        occurrence.setDate(Math.min(originalDay, lastDay));
+      } else if (frequency === 'Yearly') {
+        const originalMonth = start.getMonth();
+
+        occurrence.setFullYear(occurrence.getFullYear() + 1);
+        occurrence.setMonth(originalMonth, 1);
+
+        const lastDay = new Date(
+          occurrence.getFullYear(),
+          originalMonth + 1,
+          0
+        ).getDate();
+
+        occurrence.setDate(Math.min(originalDay, lastDay));
+      } else {
+        break;
+      }
+    }
+
+    return total;
+  }, 0);
+}
 
   editIncome(income: IncomeModel) {
     this.editingIncomeId = income.id!;

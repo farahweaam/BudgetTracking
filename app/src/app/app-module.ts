@@ -18,7 +18,7 @@ import { AuthLayout } from './components/auth-layout/auth-layout';
 import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { Navbar } from './navbar/navbar';
 import { Income } from './income/income';
-
+import { Expenses } from './expenses/expenses';
 
 @NgModule({
   declarations: [
@@ -32,6 +32,7 @@ import { Income } from './income/income';
     ForgotPassword,
     Navbar,
     Income,
+    Expenses,
   ],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, FormsModule],
   providers: [

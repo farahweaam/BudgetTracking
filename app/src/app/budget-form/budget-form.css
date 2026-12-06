@@ -1,20 +1,336 @@
-.cat-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr auto;
-  gap: 12px;
-  margin-bottom: 12px;
+
+/* ==============================
+   BUDGET PAGE
+================================ */
+
+.budget.page {
+  max-width: 1000px;
+  margin: 45px auto;
+  padding: 0 28px 50px;
+  color: #204c3e;
+  font-family: inherit;
 }
 
-.cat-row button {
-  height: 50px;
+.budget.page > h2 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #204c3e;
+  margin: 0 0 32px;
+  letter-spacing: -0.5px;
 }
 
-.summary {
+/* ==============================
+   BUDGET FORM
+================================ */
+
+.budget-form {
+  background: #ffffff;
+  border: 1px solid #e2ebe5;
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 8px 28px rgba(32, 76, 62, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.budget-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
   font-size: 14px;
   font-weight: 600;
+  color: #315b4c;
+}
+
+.budget-form input,
+.budget-form select {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: #204c3e;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.budget-form input:focus,
+.budget-form select:focus {
+  border-color: #6b9b83;
+  box-shadow: 0 0 0 3px rgba(107, 155, 131, 0.13);
+}
+
+/* ==============================
+   CATEGORY SECTION
+================================ */
+
+.budget-form > h3 {
+  font-size: 19px;
+  margin: 16px 0 4px;
   color: #204c3e;
 }
 
-.summary.over {
+.budget-form [formArrayName="categories"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: #f6faf7;
+  border: 1px solid #e4eee7;
+  border-radius: 12px;
+}
+
+.cat-row button {
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #eadede;
+  border-radius: 9px;
+  background: #fff;
+  color: #b45b5b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cat-row button:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #e8caca;
+}
+
+.cat-row button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.category-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.category-fields select,
+.category-fields input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.err {
+  display: block;
   color: #c74747;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* ==============================
+   ADD CATEGORY BUTTON
+================================ */
+
+.budget-form > button[type="button"] {
+  align-self: flex-start;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid #b8d2c2;
+  border-radius: 9px;
+  background: #edf5ef;
+  color: #315b4c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.budget-form > button[type="button"]:hover {
+  background: #dcece1;
+}
+
+/* ==============================
+   ALLOCATION SUMMARY
+================================ */
+
+.summary {
+  margin: 10px 0;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #eaf5ee;
+  border: 1px solid #d3e8da;
+  font-size: 14px;
+  font-weight: 600;
+  color: #204c3e;
+  line-height: 1.8;
+}
+
+.summary.over {
+  background: #fff0f0;
+  border-color: #f2d4d4;
+  color: #c74747;
+}
+
+/* ==============================
+   FORM ACTIONS
+================================ */
+
+.budget-form .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.budget-form .actions button {
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid #204c3e;
+  border-radius: 10px;
+  background: #204c3e;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.budget-form .actions button:hover:not(:disabled) {
+  background: #183d31;
+}
+
+.budget-form .actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.budget-form .actions button[type="button"] {
+  background: #fff;
+  color: #315b4c;
+  border-color: #dce7df;
+}
+
+.budget-form .actions button[type="button"]:hover {
+  background: #edf5ef;
+}
+
+/* ==============================
+   SAVED BUDGETS
+================================ */
+
+.budget-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.budget-card {
+  padding: 24px;
+  border: 1px solid #e2ebe5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(32, 76, 62, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.budget-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(32, 76, 62, 0.09);
+}
+
+.budget-card h3 {
+  margin: 0 0 14px;
+  color: #204c3e;
+  font-size: 19px;
+}
+
+.budget-card p {
+  color: #668276;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.budget-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  border-top: 1px solid #edf1ed;
+}
+
+.budget-card li {
+  padding: 9px 0;
+  border-bottom: 1px solid #edf1ed;
+  color: #496c5c;
+  font-size: 14px;
+}
+
+.budget-card .actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.budget-card .actions button {
+  min-height: 38px;
+  padding: 0 17px;
+  border: 1px solid #dce7df;
+  border-radius: 9px;
+  background: #fff;
+  color: #315b4c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.budget-card .actions button:hover {
+  background: #edf5ef;
+}
+
+.budget-card .actions button:last-child:hover {
+  background: #fff0f0;
+  color: #c74747;
+  border-color: #f2d4d4;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 700px) {
+  .budget.page {
+    margin-top: 28px;
+    padding: 0 16px 35px;
+  }
+
+  .budget.page > h2 {
+    font-size: 27px;
+  }
+
+  .budget-form {
+    padding: 20px;
+  }
+
+  .cat-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-row button {
+    width: 100%;
+  }
+
+  .budget-list {
+    grid-template-columns: 1fr;
+  }
 }

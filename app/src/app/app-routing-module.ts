@@ -11,7 +11,7 @@ import { Login } from './components/login/login';
 import { AuthLayout } from './components/auth-layout/auth-layout';
 import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { Income } from './income/income'
-
+import { Expenses } from './expenses/expenses';
 const routes: Routes = [
   {
     path: '',
@@ -28,6 +28,7 @@ const routes: Routes = [
   { path: 'goals', component: Goals },
   { path: 'budget', component: BudgetForm },
   { path: 'income', component: Income},
+  { path: 'expenses', component: Expenses },
 
   { path: '**', redirectTo: 'register' }
 ];

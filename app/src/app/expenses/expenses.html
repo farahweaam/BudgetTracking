@@ -1,0 +1,269 @@
+
+<div class="expenses-page">
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">YOUR SPENDING</p>
+      <h1>Know where it goes.</h1>
+      <p class="subtitle">
+        A clear view of your spending, one transaction at a time.
+      </p>
+    </div>
+
+    <button class="add-button" (click)="openAddExpenseModal()">
+      + Add Expense
+    </button>
+  </header>
+
+  <section class="summary-grid">
+
+    <div class="summary-card total-card">
+      <p>Total Expenses This Month</p>
+      <h2>{{ totalExpensesThisMonth | currency:'EGP ':'symbol':'1.2-2' }}</h2>
+      <span>Based on your recorded expenses</span>
+    </div>
+
+    <div class="summary-card insight-card">
+      <p>Top Spending Category</p>
+      <h2>{{ largestCategory }}</h2>
+      <span>Your highest spending category this month</span>
+    </div>
+
+  </section>
+
+  <section class="history-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Expense History</h2>
+        <p>All your recorded transactions</p>
+      </div>
+
+      <span class="record-count">
+        {{ expenses.length }} records
+      </span>
+    </div>
+
+    <div class="empty-state" *ngIf="expenses.length === 0">
+      <h3>No expenses yet</h3>
+      <p>Start tracking your spending by adding your first expense.</p>
+
+      <button class="add-button" (click)="openAddExpenseModal()">
+        Add your first expense
+      </button>
+    </div>
+
+    <div class="table-wrapper" *ngIf="expenses.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Repeat Weekly</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let expense of expenses">
+
+            <td>
+              <span class="category-name">
+                {{ expense.category }}
+              </span>
+            </td>
+
+            <td>{{ formatDate(expense.date) }}</td>
+
+            <td class="amount">
+              {{ expense.amount | currency:'EGP ':'symbol':'1.2-2' }}
+            </td>
+
+            <td>
+              <span [class.recurring]="expense.recurring">
+                {{ expense.recurring ? 'Yes' : 'No' }}
+              </span>
+            </td>
+
+            <td class="actions">
+              <button
+                class="edit-button"
+                (click)="editExpense(expense)">
+                Edit
+              </button>
+
+              <button
+                class="delete-button"
+                (click)="openDeleteModal(expense)">
+                Delete
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- ADD / EDIT EXPENSE MODAL -->
+
+<div class="modal-backdrop" *ngIf="showExpenseModal">
+
+  <div class="expense-modal">
+
+    <div class="modal-header">
+      <div>
+        <p class="eyebrow">PENNY EXPENSES</p>
+        <h2>
+          {{ editingExpenseId ? 'Edit Expense' : 'Add Expense' }}
+        </h2>
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        (click)="closeExpenseModal()">
+        ×
+      </button>
+    </div>
+
+    <form (ngSubmit)="saveExpense()">
+
+      <label for="amount">Amount (EGP)</label>
+
+      <input
+        id="amount"
+        type="number"
+        name="amount"
+        [(ngModel)]="expenseForm.amount"
+        min="0.01"
+        step="0.01"
+        required
+      />
+
+      <label for="category">Category</label>
+
+<select
+  id="category"
+  name="category"
+  [(ngModel)]="expenseForm.category"
+  required>
+
+  <option
+    *ngFor="let category of categories"
+    [value]="category">
+    {{ category }}
+  </option>
+
+</select>
+
+<div *ngIf="expenseForm.category === 'Other'">
+
+  <label for="customCategory">Enter your category</label>
+
+  <input
+    id="customCategory"
+    type="text"
+    name="customCategory"
+    [(ngModel)]="expenseForm.customCategory"
+    placeholder="e.g. Pets, Gym, Travel"
+    required
+    minlength="2"
+  />
+
+</div>
+
+      <label for="date">Date</label>
+
+      <input
+        id="date"
+        type="date"
+        name="date"
+        [(ngModel)]="expenseForm.date"
+        required
+      />
+
+      <label class="toggle-row">
+        <input
+          type="checkbox"
+          name="recurring"
+          [(ngModel)]="expenseForm.recurring"
+        />
+
+        <span>Repeat weekly</span>
+      </label>
+
+      <p class="error-message" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="closeExpenseModal()">
+          Cancel
+        </button>
+
+        <button type="submit" class="add-button">
+          {{ editingExpenseId ? 'Save Changes' : 'Save Expense' }}
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div
+  class="modal-backdrop"
+  *ngIf="showDeleteModal"
+  (click)="closeDeleteModal()">
+
+  <div
+    class="delete-modal"
+    (click)="$event.stopPropagation()">
+
+    <div class="delete-icon">
+      <span>🗑</span>
+    </div>
+
+    <h2>Delete Expense?</h2>
+
+    <p>
+      Are you sure you want to delete this expense?
+      This action cannot be undone.
+    </p>
+
+    <div class="delete-actions">
+
+      <button
+        type="button"
+        class="cancel-delete"
+        (click)="closeDeleteModal()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="confirm-delete"
+        (click)="confirmDeleteExpense()">
+        Delete
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

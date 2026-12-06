@@ -1,73 +1,124 @@
+
 <section class="budget page">
   <h2>Monthly Budget</h2>
+  <p>Set spending limits for each category. Your income is managed separately.</p>
 
   <form [formGroup]="form" (ngSubmit)="save()" class="budget-form">
+
     <label>
       Month
       <input type="month" formControlName="month" />
+
       @if (f.month.touched && f.month.errors) {
         <small class="err">Pick a month.</small>
       }
     </label>
 
-    <label>
-      Total income
-      <input type="number" formControlName="totalIncome" />
-      @if (f.totalIncome.touched && f.totalIncome.errors) {
-        <small class="err">Income must be at least 1.</small>
-      }
-    </label>
-
     <h3>Categories</h3>
+
     <div formArrayName="categories">
+
       @for (c of categories.controls; track $index; let i = $index) {
         <div class="cat-row" [formGroupName]="i">
-          <input type="text" formControlName="name" placeholder="Category (e.g. Food)" />
-          <input type="number" formControlName="limit" placeholder="Limit" />
-          <button type="button" (click)="removeCategory(i)" [disabled]="categories.length === 1">
+
+          <div class="category-fields">
+            <select
+              formControlName="category"
+              (change)="onCategoryChange(i)">
+
+              @for (option of categoryOptions; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+
+            @if (c.get('category')?.value === 'Other') {
+              <input
+                type="text"
+                formControlName="customName"
+                placeholder="Enter custom category"
+              />
+            }
+          </div>
+
+          <input
+            type="number"
+            formControlName="limit"
+            placeholder="Budget amount"
+            min="0"
+          />
+
+          <button
+            type="button"
+            (click)="removeCategory(i)"
+            [disabled]="categories.length === 1">
             Remove
           </button>
+
         </div>
+
         @if (c.touched && c.invalid) {
-          <small class="err">Each category needs a name (2+ characters) and a non-negative limit.</small>
+          <small class="err">
+            Choose a category, enter a valid custom name if needed,
+            and provide a non-negative budget amount.
+          </small>
         }
       }
     </div>
-    <button type="button" (click)="addCategory()">+ Add category</button>
 
-    <p class="summary" [class.over]="remaining < 0">
-      Allocated: {{ totalLimits | currency }} · Remaining: {{ remaining | currency }}
+    <button type="button" (click)="addCategory()">
+      + Add category
+    </button>
+
+    <p class="summary">
+      Total budget: {{ totalLimits | currency:'EGP ':'symbol':'1.2-2' }}
     </p>
-    @if (form.errors?.['overBudget']) {
-      <small class="err">Category limits exceed your income.</small>
-    }
 
     <div class="actions">
       <button type="submit" [disabled]="form.invalid">
         {{ editingId ? 'Update budget' : 'Save budget' }}
       </button>
-      @if (editingId) { <button type="button" (click)="reset()">Cancel</button> }
+
+      @if (editingId) {
+        <button type="button" (click)="reset()">
+          Cancel
+        </button>
+      }
     </div>
-    @if (errorMsg) { <p class="err">{{ errorMsg }}</p> }
+
+    @if (errorMsg) {
+      <p class="err">{{ errorMsg }}</p>
+    }
+
   </form>
 
   <div class="budget-list">
     @for (b of budgets$ | async; track b.id) {
       <article class="budget-card">
-        <h3>{{ b.month | date: 'MMMM y' }}</h3>
-        <p>Income: {{ b.totalIncome | currency }}</p>
+
+        <h3>{{ b.month }} </h3>
+
         <ul>
           @for (c of b.categories; track $index) {
-            <li>{{ c.name }}: {{ c.limit | currency }}</li>
+            <li>
+              {{ c.name }}:
+              {{ c.limit | currency:'EGP ':'symbol':'1.2-2' }}
+            </li>
           }
         </ul>
+
+        <p>
+          Total budget:
+          {{ getBudgetTotal(b) | currency:'EGP ':'symbol':'1.2-2' }}
+        </p>
+
         <div class="actions">
-          <button (click)="edit(b)">Edit</button>
-          <button (click)="remove(b)">Delete</button>
+          <button type="button" (click)="edit(b)">Edit</button>
+          <button type="button" (click)="remove(b)">Delete</button>
         </div>
+
       </article>
     } @empty {
-      <p>No budgets yet,Create your first one above.</p>
+      <p>No budgets yet. Create your first one above.</p>
     }
   </div>
 </section>

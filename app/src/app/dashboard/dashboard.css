@@ -134,3 +134,44 @@
   font-weight: 500;
   color: #5f7d71;
 }
+
+/* ===== Budget action buttons ===== */
+
+.budget-summary .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.budget-summary .actions button {
+  padding: 10px 18px;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #204c3e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.budget-summary .actions button:hover:not(:disabled) {
+  background: #edf5ef;
+  border-color: #a3cbbb;
+}
+
+.budget-summary .actions button.active-display,
+.budget-summary .actions button:disabled {
+  background: #204c3e;
+  color: #ffffff;
+  border-color: #204c3e;
+  cursor: default;
+}
+
+.budget-summary .actions button:nth-child(3):hover {
+  background: #fff0f0;
+  color: #c74747;
+  border-color: #f2d4d4;
+}

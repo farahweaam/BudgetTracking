@@ -1,8 +1,12 @@
+export type GoalPriority = 'High' | 'Medium' | 'Low';
+
 export interface Goal {
   id?: string;
   name: string;
   targetAmount: number;
   currentAmount: number;
-  deadline: string;      // 'YYYY-MM-DD', which is simple to bind to a date input
+  allocatedAmount?: number;
+  deadline: string;
+  priority: GoalPriority;
   createdAt?: number;
 }

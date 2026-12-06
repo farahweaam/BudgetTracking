@@ -7,10 +7,13 @@
   </div>
 
   @if (hasBudget()) {
-    <p>Totals across {{ budgets().length }} budget{{ budgets().length === 1 ? '' : 's' }}</p>
-  } @else {
-    <p>No budget yet. Create one on the budget page to see your charts.</p>
-  }
+  <p>
+    Showing:
+    <strong>{{ selectedMonth() | date: 'MMMM y' }}</strong>
+  </p>
+} @else {
+  <p>No budget yet. Create one on the budget page to see your charts.</p>
+}
 
   <div class="stats">
     <div class="stat">
@@ -25,6 +28,12 @@
       <span>Spent</span>
       <strong>{{ summary().spent | currency }}</strong>
     </div>
+    <div class="stat">
+  <span>Available Balance</span>
+  <strong>
+    {{ walletBalance().availableBalance | currency:'EGP ':'symbol':'1.2-2' }}
+  </strong>
+</div>
     <div class="stat">
       <span>Goals saved</span>
       <strong>{{ summary().savedPct | percent }}</strong>
@@ -42,16 +51,32 @@
           @for (b of budgets(); track b.id) {
             <div class="budget-summary">
               <h4>{{ b.month | date: 'MMMM y' }}</h4>
-              <p>Income: {{ b.totalIncome | currency }}</p>
               <ul>
                 @for (c of b.categories; track $index) {
                   <li>{{ c.name }}: {{ c.limit | currency }}</li>
                 }
               </ul>
-              <div class="actions">
-                <button type="button" (click)="editBudget(b)">Edit</button>
-                <button type="button" (click)="deleteBudget(b)">Delete</button>
-              </div>
+             <div class="actions">
+
+  <button
+    type="button"
+    (click)="displayBudget(b)"
+    [class.active-display]="selectedMonth() === b.month"
+    [disabled]="selectedMonth() === b.month">
+
+    {{ selectedMonth() === b.month ? 'Displaying' : 'Display' }}
+
+  </button>
+
+  <button type="button" (click)="editBudget(b)">
+    Edit
+  </button>
+
+  <button type="button" (click)="deleteBudget(b)">
+    Delete
+  </button>
+
+</div>
             </div>
           }
         </div>

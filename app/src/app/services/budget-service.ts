@@ -1,9 +1,17 @@
+
 import { Injectable, NgZone, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
-  collection, addDoc, doc, updateDoc, deleteDoc,
-  query, orderBy, onSnapshot
+  collection,
+  addDoc,
+  doc,
+  updateDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  onSnapshot
 } from 'firebase/firestore';
+
 import { firebaseAuth, db } from '../firebase.config';
 import { Budget } from '../models/budget';
 
@@ -28,30 +36,53 @@ export class BudgetService {
 
       firebaseAuth.authStateReady().then(() => {
         if (closed) return;
+
         const q = query(this.col(), orderBy('createdAt', 'desc'));
+
         unsub = onSnapshot(
           q,
-          (snap) =>
-            this.zone.run(() =>
-              sub.next(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Budget))
-            ),
+          (snap) => this.zone.run(() => {
+            sub.next(
+              snap.docs.map(d => ({
+                id: d.id,
+                ...d.data()
+              }) as Budget)
+            );
+          }),
           (err) => this.zone.run(() => sub.error(err))
         );
-      }).catch((err) => sub.error(err));
+      }).catch(err => sub.error(err));
 
-      return () => { closed = true; unsub(); };
+      return () => {
+        closed = true;
+        unsub();
+      };
     });
   }
 
   addBudget(b: Budget) {
-    return addDoc(this.col(), { ...b, createdAt: Date.now() });
-  }
+  const budgetData = { ...b };
+  delete budgetData.totalIncome;
 
-  updateBudget(id: string, changes: Partial<Budget>) {
-    return updateDoc(doc(db, `users/${this.uid}/budgets/${id}`), changes);
-  }
+  return addDoc(this.col(), {
+    ...budgetData,
+    createdAt: Date.now()
+  });
+}
+
+updateBudget(id: string, changes: Partial<Budget>) {
+  const budgetChanges = { ...changes };
+  delete budgetChanges.totalIncome;
+
+  return updateDoc(
+    doc(db, `users/${this.uid}/budgets/${id}`),
+    budgetChanges
+  );
+}
 
   deleteBudget(id: string) {
-    return deleteDoc(doc(db, `users/${this.uid}/budgets/${id}`));
+    return deleteDoc(
+      doc(db, `users/${this.uid}/budgets/${id}`)
+    );
   }
 }

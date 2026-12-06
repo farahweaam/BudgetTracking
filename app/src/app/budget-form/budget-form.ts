@@ -1,21 +1,26 @@
+
 import { Component, OnInit, inject } from '@angular/core';
 import {
-  FormBuilder, FormArray, Validators, AbstractControl, ValidationErrors
+  FormBuilder,
+  FormArray,
+  Validators
 } from '@angular/forms';
+
 import { Observable } from 'rxjs';
 import { Budget } from '../models/budget';
 import { BudgetService } from '../services/budget-service';
 import { Router } from '@angular/router';
 
-// Group-level validator: category limits must not exceed the income
-function limitsWithinIncome(group: AbstractControl): ValidationErrors | null {
-  const income = Number(group.get('totalIncome')?.value) || 0;
-  const cats = group.get('categories') as FormArray;
-  const total = cats.controls.reduce(
-    (sum, c) => sum + (Number(c.get('limit')?.value) || 0), 0
-  );
-  return total > income ? { overBudget: true } : null;
-}
+const CATEGORY_OPTIONS = [
+  'Food',
+  'Transportation',
+  'Shopping',
+  'Bills',
+  'Entertainment',
+  'Healthcare',
+  'Education',
+  'Other'
+];
 
 @Component({
   selector: 'app-budget-form',
@@ -28,81 +33,160 @@ export class BudgetForm implements OnInit {
   private budgetService = inject(BudgetService);
   private router = inject(Router);
 
+  categoryOptions = CATEGORY_OPTIONS;
+
   budgets$!: Observable<Budget[]>;
   editingId: string | null = null;
   errorMsg = '';
 
-  form = this.fb.nonNullable.group(
-    {
-      month: ['', Validators.required],
-      totalIncome: [0, [Validators.required, Validators.min(1)]],
-      categories: this.fb.array([this.newCategory('Rent', 0)]),
-    },
-    { validators: limitsWithinIncome }
+  form = this.fb.nonNullable.group({
+    month: ['', Validators.required],
+    categories: this.fb.array([
+      this.newCategory('Food', 0)
+    ])
+  });
+getBudgetTotal(b: Budget): number {
+  return b.categories.reduce(
+    (sum, category) => sum + Number(category.limit || 0),
+    0
   );
-
-  ngOnInit() {
+}
+  ngOnInit(): void {
     this.budgets$ = this.budgetService.getBudgets();
   }
 
-  get f() { return this.form.controls; }
-  get categories() { return this.form.controls.categories; }
+  get f() {
+    return this.form.controls;
+  }
+
+  get categories() {
+    return this.form.controls.categories;
+  }
 
   get totalLimits(): number {
     return this.categories.controls.reduce(
-      (sum, c) => sum + (Number(c.value.limit) || 0), 0
+      (sum, c) => sum + (Number(c.value.limit) || 0),
+      0
     );
   }
-  get remaining(): number {
-    return (Number(this.form.value.totalIncome) || 0) - this.totalLimits;
-  }
 
-  newCategory(name = '', limit = 0) {
+  newCategory(name = 'Food', limit = 0) {
+    const isCustom = !CATEGORY_OPTIONS.includes(name);
+
     return this.fb.nonNullable.group({
-      name: [name, [Validators.required, Validators.minLength(2)]],
-      limit: [limit, [Validators.required, Validators.min(0)]],
+      category: [
+        isCustom ? 'Other' : name,
+        Validators.required
+      ],
+      customName: [
+        isCustom ? name : '',
+        isCustom
+          ? [Validators.required, Validators.minLength(2)]
+          : []
+      ],
+      limit: [
+        limit,
+        [Validators.required, Validators.min(0)]
+      ]
     });
   }
 
-  addCategory() { this.categories.push(this.newCategory()); }
+  onCategoryChange(i: number): void {
+    const row = this.categories.at(i);
+    const customName = row.controls.customName;
 
-  removeCategory(i: number) {
-    if (this.categories.length > 1) this.categories.removeAt(i);
+    if (row.controls.category.value === 'Other') {
+      customName.setValidators([
+        Validators.required,
+        Validators.minLength(2)
+      ]);
+    } else {
+      customName.clearValidators();
+      customName.setValue('');
+    }
+
+    customName.updateValueAndValidity();
   }
 
-  async save() {
+  addCategory(): void {
+    this.categories.push(this.newCategory());
+  }
+
+  removeCategory(i: number): void {
+    if (this.categories.length > 1) {
+      this.categories.removeAt(i);
+    }
+  }
+
+  async save(): Promise<void> {
     this.errorMsg = '';
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     const value = this.form.getRawValue();
+
+    const budgetToSave: Budget = {
+      month: value.month,
+      categories: value.categories.map(c => ({
+        name: c.category === 'Other'
+          ? c.customName.trim()
+          : c.category,
+        limit: Number(c.limit)
+      }))
+    };
+
     try {
       if (this.editingId) {
-        await this.budgetService.updateBudget(this.editingId, value);
+        await this.budgetService.updateBudget(
+          this.editingId,
+          budgetToSave
+        );
       } else {
-        await this.budgetService.addBudget(value);
+        await this.budgetService.addBudget(budgetToSave);
       }
-     
+
       this.reset();
       this.router.navigate(['/dashboard']);
+
     } catch (e: any) {
+      console.error('Error saving budget:', e);
       this.errorMsg = e.message ?? 'Something went wrong';
     }
   }
 
-  edit(b: Budget) {
+  edit(b: Budget): void {
     this.editingId = b.id!;
-    this.form.patchValue({ month: b.month, totalIncome: b.totalIncome });
+
+    this.form.patchValue({
+      month: b.month
+    });
+
     this.categories.clear();
-    b.categories.forEach(c => this.categories.push(this.newCategory(c.name, c.limit)));
+
+    b.categories.forEach(c => {
+      this.categories.push(
+        this.newCategory(c.name, c.limit)
+      );
+    });
   }
 
-  async remove(b: Budget) {
-    if (confirm(`Delete the ${b.month} budget?`)) await this.budgetService.deleteBudget(b.id!);
+  async remove(b: Budget): Promise<void> {
+    if (confirm(`Delete the ${b.month} budget?`)) {
+      await this.budgetService.deleteBudget(b.id!);
+    }
   }
 
-  reset() {
+  reset(): void {
     this.editingId = null;
-    this.form.reset({ month: '', totalIncome: 0 });
+
+    this.form.reset({
+      month: ''
+    });
+
     this.categories.clear();
-    this.categories.push(this.newCategory());
+    this.categories.push(this.newCategory('Food', 0));
   }
 }
