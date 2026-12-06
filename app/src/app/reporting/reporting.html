@@ -1,0 +1,154 @@
+<div class="reporting-container">
+  <div class="reporting-header">
+    <div class="header-text">
+      <h1>The bigger picture</h1>
+      <p>{{ currentMonth }} · Income, spending, and savings in focus.</p>
+    </div>
+    <button class="generate-btn" (click)="openReportModal()">Generate report</button>
+  </div>
+
+  <div class="summary-cards">
+    <div class="summary-card">
+      <div class="card-label">
+        <span>Total income</span>
+      </div>
+      <h2>{{ totalIncome | number: '1.2-2' }}</h2>
+      <p>This month</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-label">
+        <span>Total Expenses</span>
+      </div>
+      <h2>{{ totalExpenses | number: '1.2-2' }}</h2>
+      <p>This month</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="card-label">
+        <span>Net Cash Flow</span>
+      </div>
+      <h2>{{ netCashFlow | number: '1.2-2' }}</h2>
+      <p>This month</p>
+    </div>
+  </div>
+  <div class="analysis-sections">
+    <div class="plan-reality-section">
+      <div class="section-heading">
+        <h3>Plan vs. Reality</h3>
+        <p>See how your spending compares to your budget.</p>
+      </div>
+      <div class="category-progress">
+        <p *ngIf="categoryReports.length === 0" class="empty-budget">
+          No budget categories found for this month.
+        </p>
+        <div class="category-item" *ngFor="let category of categoryReports">
+          <div class="category-info">
+            <span>{{ category.name }}</span>
+
+            <span [class.over-budget-text]="category.spentPercentage > 100">
+              {{ category.spentPercentage | number: '1.0-0' }}%
+            </span>
+          </div>
+
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              [style.width.%]="category.progressWidth"
+              [class.over-budget]="category.spentPercentage > 100"
+            ></div>
+          </div>
+
+          <div class="category-amounts">
+            <span> {{ category.actualAmount | number: '1.2-2' }} EGP spent </span>
+
+            <span> {{ category.plannedAmount | number: '1.2-2' }} EGP planned </span>
+
+            <div
+              class="variance-info"
+              [class.positive-variance]="category.variance > 0"
+              [class.negative-variance]="category.variance < 0"
+            >
+              <span *ngIf="category.variance > 0">
+                {{ category.variance | number: '1.2-2' }} EGP remaining
+              </span>
+
+              <span *ngIf="category.variance < 0">
+                {{ -category.variance | number: '1.2-2' }} EGP over budget
+              </span>
+
+              <span *ngIf="category.variance === 0"> Exactly on budget </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="savings-section">
+      <h3>Building your tomorrow</h3>
+
+      <p class="savings-subtitle">Every little step gets you closer.</p>
+      <h2>{{ totalSavings | number: '1.2-2' }}</h2>
+      <p class="savings-caption">Saved across your goals</p>
+      <div class="goal-progress">
+        <div class="goal-item" *ngFor="let goal of goals">
+          <div class="goal-info">
+            <span>{{ goal.name }}</span>
+
+            <span>
+              {{
+                goal.targetAmount > 0
+                  ? ((goal.currentAmount / goal.targetAmount) * 100 | number: '1.0-0')
+                  : 0
+              }}%
+            </span>
+          </div>
+
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              [style.width.%]="
+                goal.targetAmount > 0 ? (goal.currentAmount / goal.targetAmount) * 100 : 0
+              "
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Financial Insight -->
+  <div class="insight-card">
+    <div class="insight-content">
+      <h3>Clarity is a good starting point.</h3>
+
+      <p>Your income is covering your spending. Give what's left a purpose with a savings goal.</p>
+    </div>
+
+    <button routerLink="/goals">Explore goals →</button>
+  </div>
+
+  <div class="modal-overlay" *ngIf="showReportModal">
+    <div class="report-modal">
+      <button class="close-btn" (click)="closeReportModal()">×</button>
+
+      <h2>Create a financial report</h2>
+      <p class="modal-subtitle">Turn your numbers into a clearer next step.</p>
+
+      <label>Report</label>
+      <input type="text" value="Monthly financial overview" readonly />
+
+      <label>Period</label>
+      <input type="text" [value]="currentMonth" readonly />
+
+      <label>Includes</label>
+      <input type="text" value="Income, expenses, budgets & savings" readonly />
+
+      <p class="modal-note">Your report will contain this month's financial data.</p>
+
+      <div class="modal-actions">
+        <button class="cancel-btn" (click)="closeReportModal()">Cancel</button>
+
+        <button class="confirm-btn" (click)="generatePDF()">Generate PDF</button>
+      </div>
+    </div>
+  </div>
+</div>

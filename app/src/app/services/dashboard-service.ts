@@ -13,7 +13,7 @@ import { firebaseAuth, db } from '../firebase.config';
 import { Budget } from '../models/budget';
 import { Goal } from '../models/goal';
 import { Expense } from '../models/expense';
-import { Income } from '../income/income.model';
+import { Income } from '../models/income';
 
 import { BudgetService } from './budget-service';
 import { GoalService } from './goal';

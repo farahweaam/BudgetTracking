@@ -231,3 +231,110 @@
   font-size: 13px;
   white-space: nowrap;
 }
+
+.box-budget {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background-color: #f1f4e9;
+  padding: 28px 24px;
+  border-radius: 10px;
+
+  width: 100%;
+  min-height: 140px;
+  box-sizing: border-box;
+  margin-top: 20px;
+}
+
+.give-income-direction {
+  color: #193f32;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 12px 0;
+}
+
+.budget-sentence {
+  color: #7d837a;
+  font-size: 14px;
+  margin: 0;
+}
+
+.box-budget button {
+  background-color: #205541;
+  color: white;
+
+  border: none;
+  border-radius: 9px;
+
+  padding: 13px 32px;
+  min-width: 212px;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.box-budget button:hover {
+  background-color: #163f30;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  .box-budget {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .box-budget button {
+    width: 100%;
+  }
+}
+
+.reporting-container {
+  background-color: #f5f9f4;
+  min-height: 100vh;
+  padding: 28px;
+  box-sizing: border-box;
+}
+
+/* Header */
+.reporting-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.header-text h1 {
+  color: #203f34;
+  font-size: 30px;
+  font-weight: 600;
+  margin: 0 0 6px 0;
+}
+
+.header-text p {
+  color: #858b85;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Generate Report Button */
+.generate-btn {
+  background-color: #205541;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 14px 30px;
+  min-width: 184px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.generate-btn:hover {
+  background-color: #173f30;
+}

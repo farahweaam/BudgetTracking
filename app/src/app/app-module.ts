@@ -19,6 +19,7 @@ import { ForgotPassword } from './components/forgot-password/forgot-password';
 import { Navbar } from './navbar/navbar';
 import { Income } from './income/income';
 import { Expenses } from './expenses/expenses';
+import { Reporting } from './reporting/reporting';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { Expenses } from './expenses/expenses';
     Navbar,
     Income,
     Expenses,
+    Reporting,
   ],
   imports: [BrowserModule, AppRoutingModule, ReactiveFormsModule, FormsModule],
   providers: [

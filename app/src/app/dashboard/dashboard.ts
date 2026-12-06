@@ -24,7 +24,7 @@ import { Expense } from '../models/expense';
 import { firebaseAuth } from '../firebase.config';
 import { WalletService } from '../services/wallet.service';
 import { WalletSummary } from '../models/wallet';
-import { Income } from '../income/income.model';
+import { Income } from '../models/income';
 Chart.register(...registerables);
 
 const PALETTE = [

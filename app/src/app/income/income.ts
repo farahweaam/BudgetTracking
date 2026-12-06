@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { IncomeService } from '../services/income';
-import { Income as IncomeModel } from './income.model';
+import { Income as IncomeModel } from '../models/income';
 import { addDoc, collection } from 'firebase/firestore';
 import { db } from '../firebase.config';
 

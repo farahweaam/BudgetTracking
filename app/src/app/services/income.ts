@@ -8,7 +8,7 @@ import {
 } from 'firebase/firestore';
 
 import { firebaseAuth, db } from '../firebase.config';
-import { Income } from '../income/income.model';
+import { Income } from '../models/income';
 
 @Injectable({ providedIn: 'root' })
 export class IncomeService {
